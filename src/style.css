@@ -310,6 +310,8 @@ a:focus-visible {
 }
 
 .book-rail {
+  --rail-mark-expanded-width: 5.75rem;
+  --rail-label-gap: 1.2rem;
   position: fixed;
   z-index: 30;
   inset-inline-start: var(--left-inset);
@@ -434,7 +436,7 @@ button.rail-mark {
 button.rail-mark::before {
   content: '';
   display: block;
-  width: 5.75rem;
+  width: var(--rail-mark-expanded-width);
   height: 3px;
   background: currentColor;
   transform: scaleX(calc(0.2 + var(--magnet) * 0.8));
@@ -462,7 +464,7 @@ button.rail-mark[aria-disabled='true']::after {
 
 .rail-label {
   position: absolute;
-  inset-inline-start: var(--rail-label-x, 2.35rem);
+  inset-inline-start: calc(var(--rail-mark-expanded-width) + var(--rail-label-gap));
   inset-block-start: var(--rail-label-y, 50%);
   width: max-content;
   max-width: min(18rem, 54vw);
@@ -476,7 +478,6 @@ button.rail-mark[aria-disabled='true']::after {
   pointer-events: none;
   transform: translate(-0.5rem, -50%);
   transition:
-    inset-inline-start 100ms linear,
     inset-block-start 130ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 180ms ease,
     transform 280ms cubic-bezier(0.22, 1, 0.36, 1);

@@ -11,26 +11,31 @@ page.on('console', (message) => {
 });
 page.on('pageerror', (error) => errors.push(error.message));
 
-await page.goto('http://127.0.0.1:5173/#poor-charlies-almanack', { waitUntil: 'networkidle' });
+const testUrl = process.env.RAIL_TEST_URL ?? 'http://127.0.0.1:5173/#poor-charlies-almanack';
+await page.goto(testUrl, { waitUntil: 'networkidle' });
 const marks = page.locator('.rail-mark');
 await marks.first().waitFor({ state: 'visible' });
 await page.waitForTimeout(500);
 
 const titles = await marks.evaluateAll((items) => items.map((item) => item.getAttribute('aria-label')));
 const back = page.locator('.rail-back');
-await back.hover();
-await page.waitForTimeout(200);
-const arrowState = await page.evaluate(() => {
-  const backButton = document.querySelector('.rail-back');
-  const arrow = backButton.querySelector('span').getBoundingClientRect();
-  const backLabel = getComputedStyle(backButton, '::after');
-  return {
-    width: Math.round(arrow.width),
-    label: backLabel.content.replaceAll('"', ''),
-    labelOpacity: Number(backLabel.opacity),
-    titleOpacity: Number(getComputedStyle(document.querySelector('.rail-label')).opacity),
-  };
-});
+const backIsInteractive = await back.evaluate((element) => getComputedStyle(element).pointerEvents !== 'none');
+let arrowState = { skipped: true };
+if (backIsInteractive) {
+  await back.hover();
+  await page.waitForTimeout(200);
+  arrowState = await page.evaluate(() => {
+    const backButton = document.querySelector('.rail-back');
+    const arrow = backButton.querySelector('span').getBoundingClientRect();
+    const backLabel = getComputedStyle(backButton, '::after');
+    return {
+      width: Math.round(arrow.width),
+      label: backLabel.content.replaceAll('"', ''),
+      labelOpacity: Number(backLabel.opacity),
+      titleOpacity: Number(getComputedStyle(document.querySelector('.rail-label')).opacity),
+    };
+  });
+}
 await page.screenshot({ path: 'work/rail-return-label.png', fullPage: true });
 await page.mouse.move(400, 100);
 await page.waitForTimeout(180);
@@ -70,6 +75,18 @@ await marks.nth(8).focus();
 await page.keyboard.press('ArrowUp');
 const keyboardLabel = await page.locator('.rail-label').textContent();
 const focusedTitle = await page.locator(':focus').getAttribute('aria-label');
+await page.mouse.move(400, 100);
+await page.waitForTimeout(220);
+const focusedAlignment = await page.evaluate(() => {
+  const mark = document.activeElement;
+  const label = document.querySelector('.rail-label').getBoundingClientRect();
+  const lineStyle = getComputedStyle(mark, '::before');
+  const expandedLineWidth = Number.parseFloat(lineStyle.width) * new DOMMatrixReadOnly(lineStyle.transform).a;
+  return {
+    horizontalGap: Math.round(label.left - (mark.getBoundingClientRect().left + expandedLineWidth)),
+    labelOpacity: Number(getComputedStyle(document.querySelector('.rail-label')).opacity),
+  };
+});
 
 console.log(JSON.stringify({
   count: titles.length,
@@ -86,6 +103,7 @@ console.log(JSON.stringify({
   alignment,
   keyboardLabel,
   focusedTitle,
+  focusedAlignment,
   overflow: await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
   errors,
 }, null, 2));

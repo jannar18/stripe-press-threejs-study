@@ -73,9 +73,6 @@ const purchasePriceNode = purchaseNode.children[1];
 const themeColor = document.querySelector('meta[name="theme-color"]');
 
 const MARK_COUNT = BOOKS.length;
-const RAIL_BASE_LENGTH_REM = 1.15;
-const RAIL_EXPANSION_REM = 4.6;
-const RAIL_LABEL_GAP_REM = 1.2;
 const marks = BOOKS.map((item, index) => {
   const mark = document.createElement('button');
   mark.className = `rail-mark${index === activeIndex ? ' is-current' : ''}`;
@@ -96,14 +93,13 @@ const marks = BOOKS.map((item, index) => {
 });
 railMarks.setAttribute('aria-activedescendant', marks[activeIndex].id);
 
-function showRailTitle(index, magnetStrength = 0) {
+function showRailTitle(index) {
   const mark = marks[index];
   if (!mark) return;
   const railBounds = rail.getBoundingClientRect();
   const markBounds = mark.getBoundingClientRect();
   railLabel.textContent = BOOKS[index].railTitle;
   railLabel.style.setProperty('--rail-label-y', `${markBounds.top - railBounds.top + markBounds.height / 2}px`);
-  railLabel.style.setProperty('--rail-label-x', `${RAIL_BASE_LENGTH_REM + RAIL_EXPANSION_REM * magnetStrength + RAIL_LABEL_GAP_REM}rem`);
   railMarks.setAttribute('aria-activedescendant', mark.id);
 }
 
@@ -592,7 +588,6 @@ rail.addEventListener('pointermove', (event) => {
   const magnetRadius = markSpacing * (MARK_COUNT - 3.5);
   let nearestIndex = activeIndex;
   let nearestDistance = Number.POSITIVE_INFINITY;
-  let nearestStrength = 0;
   marks.forEach((mark) => {
     const markBounds = mark.getBoundingClientRect();
     const markY = markBounds.top - bounds.top + markBounds.height / 2;
@@ -602,17 +597,16 @@ rail.addEventListener('pointermove', (event) => {
     if (distance < nearestDistance) {
       nearestDistance = distance;
       nearestIndex = Number(mark.dataset.index);
-      nearestStrength = strength;
     }
   });
-  showRailTitle(nearestIndex, nearestStrength);
+  showRailTitle(nearestIndex);
 });
 rail.addEventListener('pointerleave', () => {
   marks.forEach((mark) => mark.style.removeProperty('--magnet'));
   showRailTitle(activeIndex);
 });
 marks.forEach((mark, index) => {
-  mark.addEventListener('focus', () => showRailTitle(index, 1));
+  mark.addEventListener('focus', () => showRailTitle(index));
   mark.addEventListener('keydown', (event) => {
     if (!['ArrowUp', 'ArrowDown', 'Home', 'End', 'Enter', ' '].includes(event.key)) return;
     if (event.key === 'Enter' || event.key === ' ') return;
