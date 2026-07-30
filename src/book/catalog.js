@@ -26,7 +26,7 @@ export const BOOKS = [
   book({
     id: 'poor-charlies-almanack', title: 'Poor Charlie’s Almanack: The Essential Wit and Wisdom of Charles T. Munger',
     railTitle: 'Poor Charlie’s Almanack', author: 'Edited by Peter D. Kaufman', price: '$30',
-    purchaseUrl: 'https://buy.stripe.com/4gw7ut4VjaK0aFG9AA', thickness: 3.4,
+    purchaseUrl: 'https://bookshop.org/p/books/poor-charlie-s-almanack-the-essential-wit-and-wisdom-of-charles-t-munger-charles-t-munger/52a309f806d085b2?ean=9781953953230', thickness: 3.4,
     description: 'From the legendary vice-chairman of Berkshire Hathaway, lessons in investment strategy, philanthropy, and living a rational and ethical life.',
     palette: { color: '#18185E', foilColor: '#B8AD68', backgroundColor: '#C1B676', coverColor: '#1D1D62' },
     diffuse: 'PCA_diffuse', bump: 'PCA_bump', base: 'none', foil: 'PCA_foil', glitter: 'shared_glitter',
