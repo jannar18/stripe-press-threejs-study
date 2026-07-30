@@ -1,6 +1,6 @@
 # Stripe Press Three.js Study
 
-**Live site:** Pending Netlify deployment
+**Live site:** [stripe-press-threejs-study.netlify.app](https://stripe-press-threejs-study.netlify.app)
 
 An interactive Three.js study of the Stripe Press catalog: a scrollable shelf of tactile hardcover models, magnetic title navigation, and individual detail views with full drag-to-rotate interaction.
 
