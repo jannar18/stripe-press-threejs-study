@@ -489,6 +489,302 @@ button.rail-mark[aria-disabled='true']::after {
   transform: translate(0, -50%);
 }
 
+.shader-lab {
+  --lab-bg: rgba(16, 18, 22, 0.94);
+  --lab-line: rgba(255, 255, 255, 0.16);
+  --lab-muted: rgba(255, 255, 255, 0.58);
+  position: relative;
+  z-index: 80;
+  color: #f5f1e7;
+  font-family: 'DM Mono', ui-monospace, monospace;
+  font-size: 0.72rem;
+  pointer-events: none;
+}
+
+.shader-lab button,
+.shader-lab select,
+.shader-lab input {
+  font: inherit;
+}
+
+.shader-lab button:focus-visible,
+.shader-lab select:focus-visible,
+.shader-lab input:focus-visible {
+  outline-color: #f5f1e7;
+  outline-offset: 2px;
+}
+
+.shader-lab-toggle {
+  position: fixed;
+  z-index: 82;
+  inset-block-start: max(1rem, env(safe-area-inset-top));
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  min-height: 2.35rem;
+  padding: 0 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  color: #f5f1e7;
+  background: rgba(16, 18, 22, 0.78);
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(16px);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: opacity 160ms ease, transform 180ms ease;
+}
+
+.shader-lab-toggle:hover {
+  transform: translateY(-1px);
+}
+
+.shader-lab[data-open='true'] .shader-lab-toggle {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.shader-lab-panel {
+  position: fixed;
+  z-index: 81;
+  inset-block-start: max(1rem, env(safe-area-inset-top));
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  width: min(23rem, calc(100vw - 2rem));
+  max-height: calc(100svh - max(2rem, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+  padding: 1rem;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  border: 1px solid var(--lab-line);
+  border-radius: 0.8rem;
+  color: #f5f1e7;
+  background: var(--lab-bg);
+  box-shadow: 0 1.5rem 5rem rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(22px) saturate(1.15);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-0.6rem) scale(0.985);
+  transform-origin: top right;
+  transition: opacity 160ms ease, visibility 160ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.shader-lab[data-open='true'] .shader-lab-panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+.shader-lab-header {
+  position: sticky;
+  z-index: 2;
+  top: -1rem;
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin: -1rem -1rem 1rem;
+  padding: 1rem 1rem 0.8rem;
+  border-block-end: 1px solid var(--lab-line);
+  background: rgba(16, 18, 22, 0.96);
+  backdrop-filter: blur(22px) saturate(1.15);
+}
+
+.shader-lab-header p,
+.shader-lab-header h2 {
+  margin: 0;
+}
+
+.shader-lab-header p {
+  margin-block-end: 0.2rem;
+  color: var(--lab-muted);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.shader-lab-header h2 {
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.shader-lab-close {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  place-items: center;
+  border: 1px solid var(--lab-line);
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.shader-lab-book,
+.shader-lab-selects label {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.shader-lab-book > span,
+.shader-lab-selects label > span {
+  color: var(--lab-muted);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.shader-lab select {
+  width: 100%;
+  min-height: 2.35rem;
+  padding-inline: 0.65rem 2rem;
+  border: 1px solid var(--lab-line);
+  border-radius: 0.35rem;
+  color: inherit;
+  background: #202228;
+}
+
+.shader-lab-note {
+  margin: 0.75rem 0 1rem;
+  color: var(--lab-muted);
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+
+.shader-lab-presets,
+.shader-lab-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.shader-lab-presets {
+  margin-block-end: 0.9rem;
+}
+
+.shader-lab-presets button,
+.shader-lab-actions button {
+  min-height: 2rem;
+  padding: 0.35rem 0.45rem;
+  border: 1px solid var(--lab-line);
+  border-radius: 0.32rem;
+  color: inherit;
+  background: rgba(255, 255, 255, 0.045);
+  cursor: pointer;
+}
+
+.shader-lab-presets button:hover,
+.shader-lab-actions button:hover {
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.shader-lab-section {
+  border-block-start: 1px solid var(--lab-line);
+}
+
+.shader-lab-section > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 2.8rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.shader-lab-section > summary::-webkit-details-marker {
+  display: none;
+}
+
+.shader-lab-section > summary::after {
+  content: '+';
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  color: var(--lab-muted);
+}
+
+.shader-lab-section[open] > summary::after {
+  content: '−';
+}
+
+.shader-lab-section > summary span {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.shader-lab-section > summary small {
+  color: var(--lab-muted);
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 0.76rem;
+}
+
+.shader-lab-controls,
+.shader-lab-selects {
+  display: grid;
+  gap: 0.8rem;
+  padding: 0.25rem 0 1rem;
+}
+
+.shader-lab-selects {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.shader-lab-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+}
+
+.shader-lab-control > span {
+  min-width: 0;
+}
+
+.shader-lab-control output {
+  min-width: 3.5ch;
+  color: var(--lab-muted);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.shader-lab-control input[type='range'] {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 1rem;
+  margin: 0;
+  accent-color: #f5f1e7;
+  cursor: ew-resize;
+}
+
+.shader-lab-control small {
+  grid-column: 1 / -1;
+  color: var(--lab-muted);
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 0.73rem;
+  line-height: 1.2;
+}
+
+.shader-lab-actions {
+  padding-block-start: 1rem;
+  border-block-start: 1px solid var(--lab-line);
+}
+
+.shader-lab-status {
+  min-height: 1.2em;
+  margin: 0.65rem 0 0;
+  color: var(--lab-muted);
+  font-family: 'Newsreader', Georgia, serif;
+  font-size: 0.76rem;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -562,6 +858,19 @@ button.rail-mark[aria-disabled='true']::after {
   .purchase-row span:last-child {
     display: none;
   }
+
+  .shader-lab-panel {
+    inset-block: auto max(0.5rem, env(safe-area-inset-bottom));
+    inset-inline: 0.5rem;
+    width: auto;
+    max-height: calc(100svh - 1rem);
+    transform: translateY(1rem);
+    transform-origin: bottom center;
+  }
+
+  .shader-lab[data-open='true'] .shader-lab-panel {
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -578,6 +887,12 @@ button.rail-mark[aria-disabled='true']::after {
 @media (prefers-reduced-transparency: reduce) {
   .rail-label {
     background: var(--surface);
+    backdrop-filter: none;
+  }
+
+  .shader-lab-toggle,
+  .shader-lab-panel {
+    background: #101216;
     backdrop-filter: none;
   }
 }

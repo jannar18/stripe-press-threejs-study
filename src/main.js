@@ -3,6 +3,7 @@ import './style.css';
 import { BOOKS } from './book/catalog.js';
 import { createHardcoverGeometry } from './book/createHardcoverGeometry.js';
 import { createHardcoverMaterial } from './book/HardcoverMaterial.js';
+import { createShaderLab } from './book/ShaderLab.js';
 import { loadBookTextures } from './book/textures.js';
 
 const MODEL_SCALE = 0.235;
@@ -176,6 +177,19 @@ const shelfItems = BOOKS.map((item, index) => {
 });
 scene.add(shelfGroup);
 
+let shaderLabController = null;
+
+function getMaterialsForBook(bookId) {
+  const index = BOOKS.findIndex((item) => item.id === bookId);
+  if (index < 0) return [];
+  const materials = [];
+  const detailMaterial = bookMesh.material;
+  const shelfMaterial = shelfItems[index]?.mesh.material;
+  if (detailMaterial?.isShaderMaterial && detailMaterial.name === `HardcoverMaterial:${bookId}`) materials.push(detailMaterial);
+  if (shelfMaterial?.isShaderMaterial) materials.push(shelfMaterial);
+  return [...new Set(materials)];
+}
+
 async function ensureShelfSurface(index) {
   const item = shelfItems[index];
   if (!item || item.surfacePromise) return item?.surfacePromise;
@@ -183,6 +197,7 @@ async function ensureShelfSurface(index) {
     .then((textures) => {
       item.textures = textures;
       const material = createHardcoverMaterial(BOOKS[index], textures, camera.position);
+      shaderLabController?.applyToMaterial(material, BOOKS[index]);
       item.mesh.material = material;
       item.material.dispose();
       item.material = material;
@@ -215,6 +230,7 @@ async function applyBookSurface(item) {
       return;
     }
     const material = createHardcoverMaterial(item, textures, camera.position);
+    shaderLabController?.applyToMaterial(material, item);
     if (bookMesh.material !== placeholderMaterial) bookMesh.material.dispose();
     const previousTextures = activeTextures;
     bookMesh.material = material;
@@ -307,6 +323,7 @@ function selectBook(index, open = false) {
     state.orbitVelocity.set(0, 0);
     applyBookSurface(activeBook);
   }
+  shaderLabController?.syncBook(activeBook);
   if (open) {
     state.shelfTarget = index;
     setView('detail');
@@ -648,7 +665,7 @@ function animate() {
   book.rotation.set(current.rotation.x, current.rotation.y, current.rotation.z);
   book.scale.setScalar(current.scale * MODEL_SCALE);
   shadow.position.x = current.position.x;
-  shadow.material.opacity = state.view === 'detail' ? 0.12 : 0.07;
+  shadow.material.opacity = state.view === 'detail' ? (shadow.userData.labOpacity ?? 0.12) : 0.07;
 
   [state.shelfPosition, state.shelfVelocity] = spring(
     state.shelfPosition,
@@ -696,6 +713,19 @@ window.addEventListener('hashchange', () => {
 
 updateBookContent();
 requestAnimationFrame(() => showRailTitle(activeIndex));
+shaderLabController = createShaderLab({
+  books: BOOKS,
+  renderer,
+  shadow,
+  keyLight,
+  getActiveBook: () => activeBook,
+  getMaterialsForBook,
+  onBookChange: (index) => {
+    if (state.view === 'shelf') scrollShelfTo(index, true);
+    else selectBook(index, false);
+  },
+});
+if (import.meta.env.DEV) window.__shaderLab = shaderLabController;
 applyBookSurface(activeBook);
 loadInitialShelf();
 if (hashIndex >= 0) setView('detail', false);

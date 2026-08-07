@@ -1,4 +1,21 @@
-import { Color, ShaderMaterial } from 'three';
+import { Color, ShaderMaterial, Vector3 } from 'three';
+
+export const DEFAULT_SHADER_LIGHTING = Object.freeze({
+  baseBrightness: 1,
+  shadowLift: 0.022,
+  ambientStrength: 0.93,
+  keyDiffuse: 0.42,
+  fillDiffuse: 0.18,
+  lightFloor: 0.9,
+  lightCeiling: 1.18,
+  baseSpecularStrength: 1,
+  reflectionNormalInfluence: 0.3,
+  foilNormalInfluence: 0.14,
+  outputCeiling: 1.18,
+  keyPosition: [-6.8, 5.2, 7.5],
+  fillPosition: [6.2, -1, 5.5],
+  debugMode: 0,
+});
 
 const vertexShader = /* glsl */ `
   attribute float aThicknessSide;
@@ -43,6 +60,20 @@ const fragmentShader = /* glsl */ `
   uniform float uGlossStrength;
   uniform float uGlitterStrength;
   uniform float uRoughness;
+  uniform float uBaseBrightness;
+  uniform float uShadowLift;
+  uniform float uAmbientStrength;
+  uniform float uKeyDiffuse;
+  uniform float uFillDiffuse;
+  uniform float uLightFloor;
+  uniform float uLightCeiling;
+  uniform float uBaseSpecularStrength;
+  uniform float uReflectionNormalInfluence;
+  uniform float uFoilNormalInfluence;
+  uniform float uOutputCeiling;
+  uniform vec3 uKeyPosition;
+  uniform vec3 uFillPosition;
+  uniform float uDebugMode;
   varying vec2 vUv;
   varying vec3 vModelPosition;
   varying vec3 vModelNormal;
@@ -104,10 +135,10 @@ const fragmentShader = /* glsl */ `
     vec3 geometricNormal = normalize(vWorldNormal);
     vec2 gradient = vec2(dFdx(height), dFdy(height)) * 42.0;
     vec3 normal = perturbNormalArb(vWorldPosition, geometricNormal, gradient);
-    vec3 reflectionNormal = normalize(mix(geometricNormal, normal, 0.30));
+    vec3 reflectionNormal = normalize(mix(geometricNormal, normal, uReflectionNormalInfluence));
     // Foil is smoother than the substrate it is stamped onto. A calmer normal
     // lets its highlight read as a continuous metallic vein instead of noise.
-    vec3 foilNormal = normalize(mix(geometricNormal, normal, 0.14));
+    vec3 foilNormal = normalize(mix(geometricNormal, normal, uFoilNormalInfluence));
     vec3 viewDirection = normalize(uCameraPosition - vWorldPosition);
 
     float sweep = 0.5 + 0.5 * sin(dot(reflect(-viewDirection, foilNormal),
@@ -125,31 +156,41 @@ const fragmentShader = /* glsl */ `
     fiber = mix(fiber, 0.935, endPaper);
     vec3 paperColor = vec3(0.86, 0.845, 0.79) * fiber;
     baseColor = mix(baseColor, paperColor, paperSurface);
+    baseColor *= mix(uBaseBrightness, 1.0, paperSurface);
+
+    if (uDebugMode > 0.5) {
+      vec3 debugColor = atlas.rgb;
+      if (uDebugMode > 1.5 && uDebugMode < 2.5) debugColor = vec3(texture2D(uFoil, vUv).r);
+      if (uDebugMode > 2.5 && uDebugMode < 3.5) debugColor = vec3(texture2D(uGloss, vUv).r);
+      if (uDebugMode > 3.5) debugColor = vec3(clamp(height * 12.0 + 0.5, 0.0, 1.0));
+      gl_FragColor = vec4(debugColor, 1.0);
+      return;
+    }
 
     float roughness = mix(uRoughness, 0.9, paperSurface);
     float glossPolish = clampUnit(glossMask);
     float specularPower = mix(20.0, 112.0, glossPolish);
     float specularStrength = mix(0.035 * (1.0 - roughness), 0.20, glossPolish);
 
-    vec3 keyPosition = vec3(-6.8, 5.2, 7.5);
-    vec3 fillPosition = vec3(6.2, -1.0, 5.5);
-    vec3 diffuseLight = vec3(0.93);
-    diffuseLight += pointDiffuse(keyPosition, mix(vec3(1.0), uStageColor, 0.08),
-      0.42, normal);
-    diffuseLight += pointDiffuse(fillPosition, vec3(0.72, 0.82, 1.0),
-      0.18, normal);
-    diffuseLight = clamp(diffuseLight, vec3(0.90), vec3(1.18));
+    vec3 diffuseLight = vec3(uAmbientStrength);
+    diffuseLight += pointDiffuse(uKeyPosition, mix(vec3(1.0), uStageColor, 0.08),
+      uKeyDiffuse, normal);
+    diffuseLight += pointDiffuse(uFillPosition, vec3(0.72, 0.82, 1.0),
+      uFillDiffuse, normal);
+    float lightLow = min(uLightFloor, uLightCeiling);
+    float lightHigh = max(uLightFloor, uLightCeiling);
+    diffuseLight = clamp(diffuseLight, vec3(lightLow), vec3(lightHigh));
 
-    float keySpecular = pointSpecular(keyPosition, 0.52, reflectionNormal, viewDirection,
+    float keySpecular = pointSpecular(uKeyPosition, 0.52, reflectionNormal, viewDirection,
       specularPower, specularStrength);
-    float fillSpecular = pointSpecular(fillPosition, 0.24, reflectionNormal, viewDirection,
+    float fillSpecular = pointSpecular(uFillPosition, 0.24, reflectionNormal, viewDirection,
       specularPower, specularStrength);
-    float baseSpecularEnergy = min(keySpecular + fillSpecular, 0.10);
+    float baseSpecularEnergy = min((keySpecular + fillSpecular) * uBaseSpecularStrength, 0.10);
 
     float foilPower = mix(48.0, 92.0, clampUnit(uFoilSpecular * 0.5));
-    float foilKey = pointSpecular(keyPosition, 0.78, foilNormal, viewDirection,
+    float foilKey = pointSpecular(uKeyPosition, 0.78, foilNormal, viewDirection,
       foilPower, 0.34 * uFoilSpecular);
-    float foilFill = pointSpecular(fillPosition, 0.42, foilNormal, viewDirection,
+    float foilFill = pointSpecular(uFillPosition, 0.42, foilNormal, viewDirection,
       foilPower, 0.22 * uFoilSpecular);
     float foilSweep = pow(sweep, 5.0) * 0.075 * uFoilSpecular;
     float foilSpecularEnergy = min(foilMask * (foilKey + foilFill + foilSweep), 0.34);
@@ -165,12 +206,12 @@ const fragmentShader = /* glsl */ `
     // cloth while preventing them from collapsing into the stage background.
     float baseLuminance = dot(baseColor, vec3(0.2126, 0.7152, 0.0722));
     float shadowWeight = 1.0 - smoothstep(0.025, 0.18, baseLuminance);
-    baseColor += (vec3(1.0) - baseColor) * shadowWeight * 0.022;
+    baseColor += (vec3(1.0) - baseColor) * shadowWeight * uShadowLift;
 
     vec3 finalColor = baseColor * diffuseLight + specularColor + varnish + glitter;
     // Neutral tone mapping supplies the final display shoulder; this material
     // ceiling keeps unusually strong foil masks from feeding it blown values.
-    finalColor = min(finalColor, vec3(1.18));
+    finalColor = min(finalColor, vec3(uOutputCeiling));
     gl_FragColor = vec4(finalColor, 1.0);
   }
 `;
@@ -199,6 +240,20 @@ export function createHardcoverMaterial(book, textures, cameraPosition) {
       uGlossStrength: { value: book.surface.glossStrength },
       uGlitterStrength: { value: book.surface.glitterStrength },
       uRoughness: { value: book.surface.roughness },
+      uBaseBrightness: { value: DEFAULT_SHADER_LIGHTING.baseBrightness },
+      uShadowLift: { value: DEFAULT_SHADER_LIGHTING.shadowLift },
+      uAmbientStrength: { value: DEFAULT_SHADER_LIGHTING.ambientStrength },
+      uKeyDiffuse: { value: DEFAULT_SHADER_LIGHTING.keyDiffuse },
+      uFillDiffuse: { value: DEFAULT_SHADER_LIGHTING.fillDiffuse },
+      uLightFloor: { value: DEFAULT_SHADER_LIGHTING.lightFloor },
+      uLightCeiling: { value: DEFAULT_SHADER_LIGHTING.lightCeiling },
+      uBaseSpecularStrength: { value: DEFAULT_SHADER_LIGHTING.baseSpecularStrength },
+      uReflectionNormalInfluence: { value: DEFAULT_SHADER_LIGHTING.reflectionNormalInfluence },
+      uFoilNormalInfluence: { value: DEFAULT_SHADER_LIGHTING.foilNormalInfluence },
+      uOutputCeiling: { value: DEFAULT_SHADER_LIGHTING.outputCeiling },
+      uKeyPosition: { value: new Vector3(...DEFAULT_SHADER_LIGHTING.keyPosition) },
+      uFillPosition: { value: new Vector3(...DEFAULT_SHADER_LIGHTING.fillPosition) },
+      uDebugMode: { value: DEFAULT_SHADER_LIGHTING.debugMode },
     },
   });
 }

@@ -30,6 +30,13 @@ npm run preview
 - Drag the detail model through a full 360° rotation, or use the arrow keys.
 - Double-click the book or press `R` to reset its orientation.
 - Use the magnetic title rail or return arrow to navigate.
+- Open **Material lab** at the top right, or press `G`, to tune the live shader.
+
+## Material lab
+
+The built-in material lab exposes the renderer and custom book shader without changing the catalog source data. Adjustments are temporary and can be reset per book or globally.
+
+When a book looks too dark, work in this order: renderer **Exposure**, orientation-independent **Ambient light**, **Light floor**, then the selective **Black lift**. Use **Roughness** and **Base shine** for the cloth substrate; use **Foil shine**, **Gloss mask**, and **Texture in foil** for metallic and varnished details. The diagnostic render views isolate the diffuse artwork, foil, gloss, and combined height maps. **Copy JSON** exports the current values for transferring a successful recipe into the catalog configuration.
 
 ## Implementation
 
