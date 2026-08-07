@@ -454,7 +454,9 @@ button.rail-mark::after {
   inset-inline-start: 0;
   inset-block-start: 50%;
   width: 2.75rem;
-  height: 2.75rem;
+  /* One hit region per visual row. The former 2.75rem target overlapped
+     roughly three adjacent marks, so the later DOM sibling stole clicks. */
+  height: calc(0.82rem + 2px);
   transform: translateY(-50%);
 }
 

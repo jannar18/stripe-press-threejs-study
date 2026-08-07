@@ -80,6 +80,7 @@ const marks = BOOKS.map((item, index) => {
   mark.id = `rail-title-${index}`;
   mark.type = 'button';
   mark.dataset.index = String(index);
+  mark.dataset.bookId = item.id;
   mark.dataset.title = item.railTitle;
   mark.setAttribute('role', 'option');
   mark.setAttribute('aria-label', item.railTitle);
@@ -137,7 +138,7 @@ scene.add(keyLight);
 
 const book = new THREE.Group();
 const modelOrientation = new THREE.Group();
-modelOrientation.rotation.y = Math.PI / 2;
+modelOrientation.rotation.y = -Math.PI / 2;
 book.add(modelOrientation);
 const geometry = createHardcoverGeometry();
 // The upright detail pose faces the -X board toward the camera. In the shelf
@@ -156,7 +157,7 @@ const shelfGroup = new THREE.Group();
 const shelfItems = BOOKS.map((item, index) => {
   const group = new THREE.Group();
   const orientation = new THREE.Group();
-  orientation.rotation.y = Math.PI / 2;
+  orientation.rotation.y = -Math.PI / 2;
   const material = new THREE.MeshStandardMaterial({
     color: item.palette.coverColor,
     roughness: 0.76,
@@ -170,7 +171,7 @@ const shelfItems = BOOKS.map((item, index) => {
   group.add(orientation);
   group.userData.bookIndex = index;
   group.userData.placeholderMaterial = material;
-  group.rotation.set(Math.PI / 2, 0, -Math.PI / 2);
+  group.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
   group.scale.setScalar(SHELF_SCALE);
   shelfGroup.add(group);
   return { group, mesh, material, surfacePromise: null, textures: null };
@@ -682,16 +683,16 @@ function animate() {
     if (!visible) return;
     if (Math.abs(distance) < 3.8) ensureShelfSurface(index);
     const hovered = state.shelfHoverIndex === index && !state.shelfDragging;
-    const targetTilt = Math.PI / 2 + 0.024 + Math.sin(index * 1.71) * 0.012 + (hovered ? 0.048 : 0);
+    const targetTilt = -Math.PI / 2 + 0.024 + Math.sin(index * 1.71) * 0.012 + (hovered ? 0.048 : 0);
     const targetYaw = Math.sin(index * 0.93) * 0.012;
     const targetDepth = -Math.abs(distance) * 0.025 + (hovered ? 0.32 : 0);
     const targetScale = SHELF_SCALE * (hovered ? 1.035 : 1);
     item.group.position.x = 0.42 + Math.sin(index * 1.37) * 0.055;
-    item.group.position.y = -0.22 - distance * SHELF_SPACING + (hovered ? 0.055 : 0);
+    item.group.position.y = 2.05 - distance * SHELF_SPACING + (hovered ? 0.055 : 0);
     item.group.position.z = THREE.MathUtils.damp(item.group.position.z, targetDepth, 13, delta);
     item.group.rotation.x = THREE.MathUtils.damp(item.group.rotation.x, targetTilt, 12, delta);
     item.group.rotation.y = THREE.MathUtils.damp(item.group.rotation.y, targetYaw, 12, delta);
-    item.group.rotation.z = -Math.PI / 2;
+    item.group.rotation.z = Math.PI / 2;
     const scale = THREE.MathUtils.damp(item.group.scale.x, targetScale, 14, delta);
     item.group.scale.setScalar(scale);
   });

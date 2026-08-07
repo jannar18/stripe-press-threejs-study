@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const outputDirectory = resolve(here, '../public/textures/stripe');
-const canvasBundle = 'https://b.stripecdn.com/mkt-statics-srv/assets/v1-chunk-GYVL3H6M.js';
+const canvasBundle = 'https://b.stripecdn.com/mkt-statics-srv/assets/v1-chunk-SKNY42N2.js';
+const textureWidth = '1920';
 
 const required = new Set([
   'PCA_diffuse', 'PCA_bump', 'PCA_foil', 'MOE_diffuse', 'MOE_bump', 'MOE_foil',
@@ -17,7 +18,7 @@ const required = new Set([
   'AEP_diffuse', 'AEP_bump', 'AEP_foil', 'ROTP_diffuse', 'ROTP_bump', 'ROTP_foil',
   'SA_diffuse', 'SA_bump', 'SA_foil', 'TDM_diffuse', 'TDM_bump', 'TDM_foil',
   'HGH_diffuse', 'HGH_bump', 'shared_bump_none', 'shared_bump_paper',
-  'shared_bump_buckram', 'shared_glitter',
+  'shared_bump_buckram', 'shared_diffuse_overlay', 'shared_glitter',
 ]);
 
 async function fetchOrThrow(url) {
@@ -35,12 +36,12 @@ for (const match of bundle.matchAll(/\{name:"([^"]+)",path:`([^`]+)`/g)) {
   const source = template
     .replaceAll('${u}', 'webp')
     .replaceAll('${d}', '92')
-    .replaceAll('${r}', '1024');
+    .replaceAll('${r}', textureWidth);
   const url = new URL(source.replace('?&', '?'));
   url.search = '';
   url.searchParams.set('fm', 'webp');
   url.searchParams.set('q', name.includes('diffuse') ? '92' : '100');
-  url.searchParams.set('w', '1024');
+  url.searchParams.set('w', textureWidth);
   entries.set(name, url.href);
 }
 

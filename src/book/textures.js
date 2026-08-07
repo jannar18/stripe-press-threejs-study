@@ -42,8 +42,9 @@ export async function loadBookTextures(maps, renderer) {
     if (texture !== fallback) owned.add(texture);
     return texture;
   };
-  const [diffuse, substrateHeight, customHeight, foil, gloss, glitter] = await Promise.all([
+  const [diffuse, diffuseOverlay, substrateHeight, customHeight, foil, gloss, glitter] = await Promise.all([
     loadTexture(loader, maps.diffuse, neutralColor, true, renderer).then((texture) => track(texture, neutralColor)),
+    loadTexture(loader, maps.diffuseOverlay, neutralColor, true, renderer).then((texture) => track(texture, neutralColor)),
     loadTexture(loader, maps.substrateHeight, neutralHeight, false, renderer).then((texture) => track(texture, neutralHeight)),
     loadTexture(loader, maps.customHeight, neutralHeight, false, renderer).then((texture) => track(texture, neutralHeight)),
     loadTexture(loader, maps.foil, emptyMask, false, renderer).then((texture) => track(texture, emptyMask)),
@@ -51,7 +52,7 @@ export async function loadBookTextures(maps, renderer) {
     loadTexture(loader, maps.glitter, emptyMask, false, renderer).then((texture) => track(texture, emptyMask)),
   ]);
   return {
-    diffuse, substrateHeight, customHeight, foil, gloss, glitter,
+    diffuse, diffuseOverlay, substrateHeight, customHeight, foil, gloss, glitter,
     dispose() {
       owned.forEach((texture) => texture.dispose());
       neutralColor.dispose();

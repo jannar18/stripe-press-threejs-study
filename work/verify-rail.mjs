@@ -1,4 +1,5 @@
 import { chromium } from '/Users/fractalos/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright/index.mjs';
+import assert from 'node:assert/strict';
 
 const browser = await chromium.launch({
   headless: true,
@@ -71,6 +72,28 @@ const alignment = await page.evaluate((index) => {
 }, sampleIndex);
 await page.screenshot({ path: 'work/rail-titles.png', fullPage: true });
 
+const clickChecks = [];
+for (const index of [1, 6, 12, 17]) {
+  const mark = marks.nth(index);
+  const box = await mark.boundingBox();
+  const expectedId = await mark.getAttribute('data-book-id');
+  const expectedTitle = await mark.getAttribute('aria-label');
+  await page.mouse.move(box.x + 4, box.y + box.height / 2);
+  await page.waitForTimeout(120);
+  const previewTitle = await page.locator('.rail-label').textContent();
+  assert.equal(previewTitle, expectedTitle, `Hover preview missed rail row ${index}`);
+  await page.mouse.click(box.x + 4, box.y + box.height / 2);
+  await page.waitForFunction((id) => location.hash === `#${id}`, expectedId);
+  assert.equal(await page.evaluate(() => location.hash), `#${expectedId}`, `Click missed rail row ${index}`);
+  clickChecks.push({
+    index,
+    expectedId,
+    expectedTitle,
+    previewTitle,
+    hash: await page.evaluate(() => location.hash),
+  });
+}
+
 await marks.nth(8).focus();
 await page.keyboard.press('ArrowUp');
 const keyboardLabel = await page.locator('.rail-label').textContent();
@@ -100,6 +123,7 @@ console.log(JSON.stringify({
   untouchedCount: [...expandedLengths].reverse().findIndex((length) => length !== restingLengths[0]),
   untouchedTail: expandedLengths.slice(-3),
   hoveredLabel,
+  clickChecks,
   alignment,
   keyboardLabel,
   focusedTitle,

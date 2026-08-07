@@ -3,3 +3,4 @@ dist/
 .netlify/
 .DS_Store
 work/*.png
+work/**/*.png

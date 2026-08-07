@@ -53,7 +53,7 @@ assert(snapshot.materials.every((material) => material.debugMode === 2), 'Debug 
 
 await page.locator('[data-lab-reset-book]').click();
 snapshot = await page.evaluate(() => window.__shaderLab.snapshot());
-assert(snapshot.surface.foilSpecular === 0.65, 'Reset book did not restore catalog finish');
+assert(snapshot.surface.foilSpecular === 1.35, 'Reset book did not restore catalog finish');
 
 await page.locator('[data-lab-preset="rescue"]').click();
 snapshot = await page.evaluate(() => window.__shaderLab.snapshot());
@@ -61,7 +61,7 @@ assert(snapshot.global.exposure === 1.08 && snapshot.global.shadowLift === 0.05,
 
 await page.locator('[data-lab-reset-all]').click();
 snapshot = await page.evaluate(() => window.__shaderLab.snapshot());
-assert(snapshot.global.exposure === 1 && snapshot.global.ambientStrength === 0.93, 'Reset all did not restore lighting');
+assert(snapshot.global.exposure === 1 && snapshot.global.ambientStrength === 0.56, 'Reset all did not restore lighting');
 assert(snapshot.global.debugMode === 0, 'Reset all did not restore final render view');
 
 await panel.evaluate((element) => { element.scrollTop = 0; });

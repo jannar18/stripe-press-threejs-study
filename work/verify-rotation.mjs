@@ -12,7 +12,7 @@ page.on('console', (message) => {
 });
 page.on('pageerror', (error) => consoleErrors.push(error.message));
 
-await page.goto('http://127.0.0.1:5173/#systems-of-wonder', { waitUntil: 'networkidle' });
+await page.goto('http://127.0.0.1:5173/#poor-charlies-almanack', { waitUntil: 'networkidle' });
 await page.locator('.webgl-mount canvas').waitFor({ state: 'visible' });
 await page.waitForTimeout(1100);
 await page.screenshot({ path: 'work/book-front-upgraded.png', fullPage: true });
